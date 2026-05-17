@@ -1,6 +1,6 @@
 local Players = game:GetService("Players")
 local CoreGui = game:GetService("CoreGui")
-local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
 local pgui = CoreGui:FindFirstChild("RobloxGui") or CoreGui
@@ -9,6 +9,14 @@ if pgui:FindFirstChild("LightMarkerManager") then
     pgui.LightMarkerManager:Destroy()
 end
 
+if Workspace:FindFirstChild("LightVisualMarkers") then
+    Workspace.LightVisualMarkers:Destroy()
+end
+
+local markerFolder = Instance.new("Folder")
+markerFolder.Name = "LightVisualMarkers"
+markerFolder.Parent = Workspace
+
 local screenGui = Instance.new("ScreenGui")
 screenGui.Name = "LightMarkerManager"
 screenGui.ResetOnSpawn = false
@@ -16,8 +24,8 @@ screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.Parent = pgui
 
 local mainFrame = Instance.new("Frame")
-mainFrame.Size = UDim2.new(0, 300, 0, 390)
-mainFrame.Position = UDim2.new(0.5, -150, 0.4, -195)
+mainFrame.Size = UDim2.new(0, 320, 0, 430)
+mainFrame.Position = UDim2.new(0.5, -160, 0.4, -215)
 mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 mainFrame.BorderSizePixel = 0
 mainFrame.Active = true
@@ -42,7 +50,7 @@ local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -40, 1, 0)
 title.Position = UDim2.new(0, 10, 0, 0)
 title.BackgroundTransparency = 1
-title.Text = "Marker Manager"
+title.Text = "Marker Manager Pro"
 title.TextColor3 = Color3.fromRGB(230, 230, 230)
 title.TextSize = 14
 title.Font = Enum.Font.GothamBold
@@ -59,9 +67,69 @@ closeBtn.TextSize = 20
 closeBtn.Font = Enum.Font.Gotham
 closeBtn.Parent = header
 
+local configFrame = Instance.new("Frame")
+configFrame.Size = UDim2.new(1, -20, 0, 40)
+configFrame.Position = UDim2.new(0, 10, 0, 45)
+configFrame.BackgroundColor3 = Color3.fromRGB(32, 32, 32)
+configFrame.BorderSizePixel = 0
+configFrame.Parent = mainFrame
+
+local configCorner = Instance.new("UICorner")
+configCorner.CornerRadius = UDim.new(0, 4)
+configCorner.Parent = configFrame
+
+local shapeBtn = Instance.new("TextButton")
+shapeBtn.Size = UDim2.new(0, 135, 1, -10)
+shapeBtn.Position = UDim2.new(0, 5, 0, 5)
+shapeBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+shapeBtn.BorderSizePixel = 0
+shapeBtn.Text = "Форма: Сфера"
+shapeBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+shapeBtn.TextSize = 11
+shapeBtn.Font = Enum.Font.GothamMedium
+shapeBtn.Parent = configFrame
+
+local shapeCorner = Instance.new("UICorner")
+shapeCorner.CornerRadius = UDim.new(0, 4)
+shapeCorner.Parent = shapeBtn
+
+local colorBtn = Instance.new("TextButton")
+colorBtn.Size = UDim2.new(0, 145, 1, -10)
+colorBtn.Position = UDim2.new(1, -150, 0, 5)
+colorBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+colorBtn.BorderSizePixel = 0
+colorBtn.Text = "Цвет: Красный"
+colorBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+colorBtn.TextSize = 11
+colorBtn.Font = Enum.Font.GothamMedium
+colorBtn.Parent = configFrame
+
+local colorCorner = Instance.new("UICorner")
+colorCorner.CornerRadius = UDim.new(0, 4)
+colorCorner.Parent = colorBtn
+
+local shapes = {Enum.PartType.Ball, Enum.PartType.Block, Enum.PartType.Cylinder}
+local shapeNames = {"Сфера", "Куб", "Цилиндр"}
+local currentShapeIndex = 1
+
+local colors = {Color3.fromRGB(255, 50, 50), Color3.fromRGB(50, 255, 50), Color3.fromRGB(50, 150, 255), Color3.fromRGB(255, 200, 50), Color3.fromRGB(200, 50, 255)}
+local colorNames = {"Красный", "Зеленый", "Синий", "Желтый", "Фиолетовый"}
+local currentColorIndex = 1
+
+shapeBtn.MouseButton1Click:Connect(function()
+    currentShapeIndex = currentShapeIndex % #shapes + 1
+    shapeBtn.Text = "Форма: " .. shapeNames[currentShapeIndex]
+end)
+
+colorBtn.MouseButton1Click:Connect(function()
+    currentColorIndex = currentColorIndex % #colors + 1
+    colorBtn.Text = "Цвет: " .. colorNames[currentColorIndex]
+    colorBtn.TextColor3 = colors[currentColorIndex]
+end)
+
 local scroll = Instance.new("ScrollingFrame")
-scroll.Size = UDim2.new(1, -20, 1, -135)
-scroll.Position = UDim2.new(0, 10, 0, 45)
+scroll.Size = UDim2.new(1, -20, 1, -180)
+scroll.Position = UDim2.new(0, 10, 0, 95)
 scroll.BackgroundTransparency = 1
 scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 scroll.ScrollBarThickness = 4
@@ -78,7 +146,7 @@ addBtn.Size = UDim2.new(1, -20, 0, 35)
 addBtn.Position = UDim2.new(0, 10, 1, -85)
 addBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
 addBtn.BorderSizePixel = 0
-addBtn.Text = "Добавить текущую позицию"
+addBtn.Text = "Добавить позицию"
 addBtn.TextColor3 = Color3.fromRGB(230, 230, 230)
 addBtn.TextSize = 12
 addBtn.Font = Enum.Font.GothamMedium
@@ -93,7 +161,7 @@ copyAllBtn.Size = UDim2.new(1, -20, 0, 35)
 copyAllBtn.Position = UDim2.new(0, 10, 1, -40)
 copyAllBtn.BackgroundColor3 = Color3.fromRGB(35, 55, 35)
 copyAllBtn.BorderSizePixel = 0
-copyAllBtn.Text = "Скопировать все метки"
+copyAllBtn.Text = "Скопировать все"
 copyAllBtn.TextColor3 = Color3.fromRGB(230, 230, 230)
 copyAllBtn.TextSize = 12
 copyAllBtn.Font = Enum.Font.GothamMedium
@@ -104,7 +172,6 @@ copyAllCorner.CornerRadius = UDim.new(0, 4)
 copyAllCorner.Parent = copyAllBtn
 
 local markerCount = 0
-local savedPositions = {}
 
 local function updateScroll()
     scroll.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y)
@@ -112,13 +179,22 @@ end
 
 layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(updateScroll)
 
-local function createMarkerItem(pos)
+local function createMarkerItem(pos, shapeType, markerColor)
     markerCount = markerCount + 1
     local id = markerCount
     local formattedPos = string.format("%.1f, %.1f, %.1f", pos.X, pos.Y, pos.Z)
     
-    savedPositions[id] = formattedPos
-    
+    local worldMarker = Instance.new("Part")
+    worldMarker.Name = "Marker_" .. id
+    worldMarker.Shape = shapeType
+    worldMarker.Size = Vector3.new(2, 2, 2)
+    worldMarker.Position = pos
+    worldMarker.Color = markerColor
+    worldMarker.Material = Enum.Material.Neon
+    worldMarker.Anchored = true
+    worldMarker.CanCollide = false
+    worldMarker.Parent = markerFolder
+
     local item = Instance.new("Frame")
     item.Size = UDim2.new(1, -6, 0, 35)
     item.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
@@ -133,7 +209,7 @@ local function createMarkerItem(pos)
     posLabel.Size = UDim2.new(1, -70, 1, 0)
     posLabel.Position = UDim2.new(0, 8, 0, 0)
     posLabel.BackgroundTransparency = 1
-    posLabel.Text = "Метка " .. id .. ": [" .. formattedPos .. "]"
+    posLabel.Text = "[" .. formattedPos .. "]"
     posLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
     posLabel.TextSize = 11
     posLabel.Font = Enum.Font.Gotham
@@ -178,7 +254,7 @@ local function createMarkerItem(pos)
     end)
     
     delBtn.MouseButton1Click:Connect(function()
-        savedPositions[id] = nil
+        if worldMarker then worldMarker:Destroy() end
         item:Destroy()
         updateScroll()
     end)
@@ -188,7 +264,7 @@ addBtn.MouseButton1Click:Connect(function()
     local char = player.Character
     local root = char and char:FindFirstChild("HumanoidRootPart")
     if root then
-        createMarkerItem(root.Position)
+        createMarkerItem(root.Position, shapes[currentShapeIndex], colors[currentColorIndex])
     end
 end)
 
@@ -207,15 +283,14 @@ copyAllBtn.MouseButton1Click:Connect(function()
     end
     
     if #output > 0 and setclipboard then
-        local resultString = table.concat(output, "   ")
-        setclipboard(resultString)
-        
+        setclipboard(table.concat(output, "   "))
         copyAllBtn.Text = "Скопировано!"
         task.wait(1)
-        copyAllBtn.Text = "Скопировать все метки"
+        copyAllBtn.Text = "Скопировать все"
     end
 end)
 
 closeBtn.MouseButton1Click:Connect(function()
+    if markerFolder then markerFolder:Destroy() end
     screenGui:Destroy()
 end)
